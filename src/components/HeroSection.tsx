@@ -385,7 +385,13 @@ export default function HeroSection({
                               L3 Marketing
                             </div>
                             <div className="bg-[#FAF8F5] rounded-lg px-2 py-1.5 border border-[#A38C66]/20 truncate">
-                              LeOn &amp; Simpmais
+                              LeOn Estratégico
+                            </div>
+                            <div className="bg-[#FAF8F5] rounded-lg px-2 py-1.5 border border-[#A38C66]/20 truncate">
+                              Simpmais
+                            </div>
+                            <div className="bg-[#FAF8F5] rounded-lg px-2 py-1.5 border border-[#A38C66]/20 truncate col-span-2">
+                              Valquíria Santos • Nutricionista
                             </div>
                           </div>
                         </div>

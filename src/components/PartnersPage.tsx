@@ -45,7 +45,69 @@ const PartnerLogo: React.FC<{
         if (!ctx) return;
 
         ctx.drawImage(img, 0, 0);
-        const { data } = ctx.getImageData(0, 0, w, h);
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const { data } = imgData;
+
+        const isNearWhiteOrTransparent = (pixelIdx: number) => {
+          const i = pixelIdx * 4;
+          const a = data[i + 3];
+          if (a <= 10) return true;
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const max = r > g ? (r > b ? r : b) : g > b ? g : b;
+          const min = r < g ? (r < b ? r : b) : g < b ? g : b;
+          return r >= 235 && g >= 235 && b >= 235 && max - min <= 20;
+        };
+
+        // Detecta se as bordas da imagem têm fundo branco/quase branco opaco
+        const corners = [0, w - 1, (h - 1) * w, h * w - 1];
+        const hasOpaqueLightBg =
+          corners.some((idx) => data[idx * 4 + 3] > 10) &&
+          corners.every((idx) => isNearWhiteOrTransparent(idx));
+
+        let modifiedAlpha = false;
+        if (hasOpaqueLightBg) {
+          const total = w * h;
+          const visited = new Uint8Array(total);
+          const queue = new Int32Array(total);
+          let head = 0;
+          let tail = 0;
+
+          const enqueue = (idx: number) => {
+            if (!visited[idx] && isNearWhiteOrTransparent(idx)) {
+              visited[idx] = 1;
+              queue[tail++] = idx;
+            }
+          };
+
+          for (let x = 0; x < w; x++) {
+            enqueue(x);
+            enqueue((h - 1) * w + x);
+          }
+          for (let y = 1; y < h - 1; y++) {
+            enqueue(y * w);
+            enqueue(y * w + (w - 1));
+          }
+
+          while (head < tail) {
+            const idx = queue[head++];
+            if (data[idx * 4 + 3] > 0) {
+              data[idx * 4 + 3] = 0;
+              modifiedAlpha = true;
+            }
+            const x = idx % w;
+            const y = (idx - x) / w;
+            if (x > 0) enqueue(idx - 1);
+            if (x < w - 1) enqueue(idx + 1);
+            if (y > 0) enqueue(idx - w);
+            if (y < h - 1) enqueue(idx + w);
+          }
+
+          if (modifiedAlpha) {
+            ctx.putImageData(imgData, 0, 0);
+          }
+        }
 
         let minX = w;
         let minY = h;
@@ -56,7 +118,7 @@ const PartnerLogo: React.FC<{
           const rowOffset = y * w * 4;
           for (let x = 0; x < w; x++) {
             const alpha = data[rowOffset + x * 4 + 3];
-            if (alpha > 8) {
+            if (alpha > 12) {
               if (x < minX) minX = x;
               if (x > maxX) maxX = x;
               if (y < minY) minY = y;
@@ -69,8 +131,8 @@ const PartnerLogo: React.FC<{
           const cropW = maxX - minX + 1;
           const cropH = maxY - minY + 1;
 
-          // Só recorta se houver margem transparente significativa
-          if (cropW < w * 0.96 || cropH < h * 0.96) {
+          // Só recorta se houver margem significativa ou se o fundo branco foi removido
+          if (modifiedAlpha || cropW < w * 0.96 || cropH < h * 0.96) {
             const outCanvas = document.createElement('canvas');
             outCanvas.width = cropW;
             outCanvas.height = cropH;
@@ -216,10 +278,16 @@ export const PartnersPage: React.FC<PartnersPageProps> = ({ onBackToGuide, embed
             className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-[#A38C66]/30 hover:border-[#613C26] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between gap-4 cursor-pointer group"
           >
             <div className="space-y-3.5">
-              {/* Área da Logo sobre Fundo Branco Limpo (ocupando 75% do espaço) */}
+              {/* Área da Logo sobre Fundo Branco Limpo */}
               <div className="w-full aspect-[16/10] bg-white rounded-xl sm:rounded-2xl border border-[#A38C66]/25 flex items-center justify-center overflow-hidden">
                 {partner.logoUrl ? (
-                  <div className="w-[75%] h-[75%] flex items-center justify-center">
+                  <div
+                    className={
+                      partner.id === 'valquiria-santos'
+                        ? 'w-[86%] h-[86%] flex items-center justify-center'
+                        : 'w-[75%] h-[75%] flex items-center justify-center'
+                    }
+                  >
                     <PartnerLogo
                       src={partner.logoUrl}
                       alt={`Logo ${partner.name}`}
@@ -300,7 +368,13 @@ export const PartnersPage: React.FC<PartnersPageProps> = ({ onBackToGuide, embed
               {/* Logo Centralizada no Modal */}
               <div className="w-56 sm:w-64 aspect-[16/10] mx-auto bg-white rounded-2xl border border-[#A38C66]/25 flex items-center justify-center shadow-inner mb-5">
                 {selectedPartner.logoUrl ? (
-                  <div className="w-[75%] h-[75%] flex items-center justify-center">
+                  <div
+                    className={
+                      selectedPartner.id === 'valquiria-santos'
+                        ? 'w-[86%] h-[86%] flex items-center justify-center'
+                        : 'w-[75%] h-[75%] flex items-center justify-center'
+                    }
+                  >
                     <PartnerLogo
                       src={selectedPartner.logoUrl}
                       alt={`Logo ${selectedPartner.name}`}

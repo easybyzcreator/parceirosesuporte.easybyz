@@ -138,6 +138,28 @@ const RAW_PARCEIROS_EASYBYZ: PartnerData[] = [
       'Olá equipe SIMPMAIS, estava navegando no site da Easy Byz e estou em busca de ajuda com a minha MEI e/ou Simples Nacional, você pode me ajudar?',
     ctaLabel: 'Falar no WhatsApp',
   },
+  {
+    id: 'valquiria-santos',
+    name: 'VALQUÍRIA SANTOS | NUTRICIONISTA CLÍNICA',
+    shortDescription:
+      'Nutricionista Parceira de Marmitarias – Mais valor para o seu negócio!',
+    fullDescription: [
+      'Nutricionista Parceira de Marmitarias – Mais valor para o seu negócio!',
+      'Que tal ampliar suas vendas oferecendo marmitas personalizadas com suporte nutricional profissional?',
+      'Com essa parceria, sua marmitaria poderá oferecer um serviço diferenciado aos clientes com objetivos ou necessidades nutricionais específicas.',
+      'Você indica meus serviços, eu elaboro o plano alimentar individualizado e sua marmitaria produz as refeições conforme as orientações nutricionais.',
+      'Uma parceria estratégica para agregar valor, conquistar e fidelizar clientes, além de destacar sua marmitaria no mercado!',
+    ],
+    highlightedPhrase:
+      'Você indica meus serviços, eu elaboro o plano alimentar individualizado e sua marmitaria produz as refeições conforme as orientações nutricionais.',
+    logoUrl:
+      'https://raw.githubusercontent.com/easybyzcreator/imagens/8b84cf1b722fab4f1295e2e6f9be7ae8faffa17f/logo%20val%20nutri.png',
+    contactType: 'whatsapp',
+    contactValue: '5511943936946',
+    whatsappMessage:
+      'Olá Valquíria, estava navegando no site da Easy Byz e gostaria de saber mais sobre a parceria de suporte nutricional para a minha marmitaria!',
+    ctaLabel: 'Falar no WhatsApp',
+  },
 ];
 
 export const PARCEIROS_EASYBYZ: PartnerData[] = [...RAW_PARCEIROS_EASYBYZ].sort((a, b) =>
